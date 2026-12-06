@@ -755,6 +755,12 @@ if (dr?.rec && fields.some(f => !['collection_date', 'cha2ds2va'].includes(f.key
     ['Khôi phục', () => { openForm(dr.rec); dirty = true; notify('Đã khôi phục bản nháp. Phiếu sẽ tự lưu sau 30 giây.'); }],
     ['Bỏ nháp', () => { clearDraft(); notify(''); }]]);
 }
+window.addEventListener('hashchange', () => {
+  if (!location.hash.startsWith('#ket-noi=')) return;
+  const c = decodeURIComponent(location.hash.slice(9));
+  history.replaceState(null, '', location.pathname + location.search);
+  connectWith(c);
+});
 if (hashCode) connectWith(hashCode); else if (mode === 'sheet') loadList(true);
 else renderList();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});

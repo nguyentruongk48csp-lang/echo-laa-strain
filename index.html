@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Echo LAA">
+<meta name="theme-color" content="#0e3439">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<title>Echo Checklist LAA strain</title>
+<style>
+/* VOICE: calm, clinical data entry in Vietnamese — one thumb on iPhone, full keyboard on MacBook
+   IDEA: the paper CRF clipped to the echo cart, sectioned like an echo report
+   PICTURE: the form itself; a thin LA strain curve in the header band
+   COLOUR and TYPE: deep teal band, white sheets, teal action, magenta only for LAA-TM positive; Be Vietnam Pro
+   LAYOUT: phone = one column, sticky section chips, bottom save dock; ≥980px = sticky sidebar (progress, sections, result) + sheet */
+:root{color-scheme:light;--bg:#edf3f2;--panel:#fff;--ink:#132a2f;--mut:#4f6a70;--line:#d3e1df;--field:#fff;--fline:#a5bdbe;--ro:#eaf1f0;--acc:#06695f;--on:#fff;--soft:#e1efeb;--softink:#0d4d45;--band:#0e3439;--bandink:#e6f3f0;--pos:#b8124f;--posbg:#fde6ee;--err:#9b2c24;--errbg:#fdebe8;--ring:rgb(6 105 95/.22);--sh:0 1px 2px rgb(10 40 40/.06);font:16px/1.5 'Be Vietnam Pro',system-ui,-apple-system,BlinkMacSystemFont,sans-serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0a1416;--panel:#11211f;--ink:#e2eeec;--mut:#9ab3b4;--line:#24393b;--field:#0c1a1b;--fline:#3d5759;--ro:#162a2c;--acc:#4cc4b0;--on:#03211d;--soft:#163834;--softink:#aee8dc;--band:#061c20;--bandink:#d8eeea;--pos:#ff79a8;--posbg:#3b1424;--err:#ffb3a8;--errbg:#3a1613;--ring:rgb(76 196 176/.28);--sh:none}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0a1416;--panel:#11211f;--ink:#e2eeec;--mut:#9ab3b4;--line:#24393b;--field:#0c1a1b;--fline:#3d5759;--ro:#162a2c;--acc:#4cc4b0;--on:#03211d;--soft:#163834;--softink:#aee8dc;--band:#061c20;--bandink:#d8eeea;--pos:#ff79a8;--posbg:#3b1424;--err:#ffb3a8;--errbg:#3a1613;--ring:rgb(76 196 176/.28);--sh:none}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid transparent;background:var(--acc);color:var(--on);font-weight:600;touch-action:manipulation}
+button.ghost{background:var(--panel);color:var(--acc);border-color:var(--line)}
+button.danger{background:var(--errbg);color:var(--err)}
+button:disabled{opacity:.5;cursor:progress}
+:focus-visible{outline:3px solid #3a86c8;outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{width:min(100%,1180px);margin-inline:auto;padding-inline:max(clamp(14px,3vw,32px),env(safe-area-inset-left)) max(clamp(14px,3vw,32px),env(safe-area-inset-right))}
+.mut{color:var(--mut)}.sm{font-size:.86rem}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(14px,3vw,22px);box-shadow:var(--sh)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hd{background:var(--band);color:var(--bandink);padding-top:max(16px,env(safe-area-inset-top))}
+.hd .wrap{display:flex;align-items:center;gap:24px;padding-block:6px 20px}
+.hd h1{font-size:clamp(1.4rem,4.6vw,2.1rem);line-height:1.12;font-weight:700;text-wrap:balance}
+.hd p{opacity:.8;font-size:.95rem;margin-top:4px}
+.hd svg{flex:none;width:clamp(150px,26vw,280px);height:auto;margin-left:auto}
+@media(max-width:560px){.hd svg{display:none}}
+</style>
+<header class="hd"><div class="wrap">
+  <div>
+    <h1>Nghiên cứu sức căng tiểu nhĩ trái</h1>
+    <p>Phiếu thu thập số liệu · Echo Checklist</p>
+  </div>
+  <svg viewBox="0 0 280 96" aria-hidden="true">
+    <g stroke="#5fd6b4" stroke-opacity=".14"><path d="M0 24H280M0 48H280M0 72H280"/></g>
+    <path d="M8 80C40 80 58 26 98 16C126 9 136 44 160 52L190 55C206 57 214 80 232 81L272 81" fill="none" stroke="#5fd6b4" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="98" cy="16" r="4.5" fill="#ff79a8"/>
+  </svg>
+</div></header>
+
+<style>
+.top{display:flex;align-items:center;gap:10px;padding-block:14px}
+.seg{display:flex;gap:3px;padding:3px;border-radius:13px;background:var(--soft)}
+.seg button{background:transparent;color:var(--softink);border:0;padding:0 14px}
+.seg button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.12)}
+.top .new{margin-left:auto;white-space:nowrap}
+.notice{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 14px;margin-bottom:12px;border-radius:12px;background:var(--soft);color:var(--softink);overflow-wrap:anywhere}
+.notice span{flex:1 1 220px}
+.notice.err{background:var(--errbg);color:var(--err)}
+</style>
+<div class="wrap top">
+  <div class="seg" role="group" aria-label="Chế độ xem">
+    <button id="tabForm" type="button" aria-pressed="true">Phiếu</button>
+    <button id="tabList" type="button" aria-pressed="false">Danh sách <span id="nRec"></span></button>
+  </div>
+  <button id="newRecord" class="new" type="button">+ Phiếu mới</button>
+</div>
+<div class="wrap"><div id="notice" class="notice" role="status" hidden></div></div>
+
+<style>
+.lhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:12px}
+.lhead h2{font-size:1.2rem}
+.in{display:block;width:100%;min-height:46px;padding:8px 11px;font-size:16px;border:1px solid var(--fline);border-radius:10px;background:var(--field);-webkit-appearance:none;appearance:none}
+.in:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--ring)}
+.in[readonly]{background:var(--ro)}
+input[type=date].in{text-align:left}input[type=date]::-webkit-date-and-time-value{text-align:left}
+textarea.in{min-height:96px;resize:vertical}
+.recs{display:grid;gap:8px;margin-top:12px}
+@media(min-width:760px){.recs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.recw{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.recw:hover{border-color:var(--acc)}
+.rec{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;min-height:66px;padding:10px 14px;text-align:left;font-weight:400;background:transparent;color:var(--ink);border:0;border-radius:0}
+.recw .rm{flex:none;border:0;border-left:1px solid var(--line);border-radius:0;background:transparent;color:var(--err);font-weight:600;padding:0 14px}
+.recw .rm:hover{background:var(--errbg)}
+.rc b{display:block;overflow-wrap:anywhere}.rc small{color:var(--mut)}
+.rp{color:var(--mut);font-size:.85rem;font-variant-numeric:tabular-nums}
+.lfoot{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.sync{margin-top:12px}.sync h2{font-size:1.12rem;margin-bottom:6px}.sync label{display:block;margin:12px 0 6px;font-weight:600}
+.btnlink{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--acc);font-weight:600;text-decoration:none}
+</style>
+<section id="list" class="wrap" hidden>
+  <div class="panel">
+    <div class="lhead"><h2>Phiếu đã lưu</h2><span id="count" class="mut sm"></span></div>
+    <label for="search" class="sm mut">Tìm theo mã bệnh nhân hoặc tên</label>
+    <input id="search" class="in" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+    <p class="mut sm" style="margin-top:10px">Chạm một lần để mở phiếu. Nhấn đúp vào phiếu để hiện nút Xoá.</p>
+    <div id="records" class="recs"></div>
+    <p id="empty" class="mut" hidden>Chưa có phiếu nào. Bấm “+ Phiếu mới” để bắt đầu.</p>
+    <div class="lfoot">
+      <button id="refresh" type="button" class="ghost">Làm mới danh sách</button>
+      <button id="exportCsv" type="button" class="ghost">Xuất CSV (không kèm tên)</button>
+      <button id="migrate" type="button" class="ghost" hidden></button>
+    </div>
+  </div>
+  <div class="panel sync" id="syncPanel">
+    <h2>Lưu trên Google Drive</h2>
+    <p id="syncInfo" class="mut sm"></p>
+    <div id="syncForm">
+      <label for="syncCode" class="sm">Mã kết nối</label>
+      <input id="syncCode" class="in" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Dán mã kết nối vào đây">
+      <div class="lfoot"><button id="syncSave" type="button">Kết nối</button></div>
+    </div>
+    <div class="lfoot" id="syncOn" hidden>
+      <a id="sheetLink" class="ghost btnlink" href="#" target="_blank" rel="noopener" hidden>Mở Google Sheet</a>
+      <button id="syncOff" type="button" class="ghost">Ngắt kết nối trên máy này</button>
+    </div>
+  </div>
+</section>
+
+<style>
+.lay{display:grid;gap:12px;padding-bottom:12px}
+.side{display:none}
+.main{display:grid;gap:12px}
+.intro h2{font-size:1.2rem;margin-bottom:6px}
+.intro{-webkit-user-select:none;user-select:none}
+.chips{position:sticky;top:env(safe-area-inset-top,0);z-index:6;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px 0;background:var(--bg)}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;display:inline-flex;align-items:center;gap:6px;padding:0 13px;border-radius:999px;font-weight:500;font-size:.9rem;background:var(--panel);color:var(--ink);border-color:var(--line)}
+.chips small,.snav small{color:var(--mut);font-size:.78rem;font-variant-numeric:tabular-nums}
+.chips .on{background:var(--acc);color:var(--on);border-color:var(--acc)}.chips .on small{color:inherit;opacity:.85}
+.done small::before{content:"✓ "}
+.sec{scroll-margin-top:calc(66px + env(safe-area-inset-top,0px))}
+.sh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.sh h2{font-size:1.12rem;line-height:1.3}
+.cnt{flex:none;font-size:.82rem;color:var(--mut);font-variant-numeric:tabular-nums}
+.dock{position:sticky;bottom:0;z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 0 max(10px,env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+.dk{display:flex;align-items:center;gap:8px}.dk b{font-variant-numeric:tabular-nums}
+.dock .save{flex:1}
+.ss{flex-basis:100%;font-size:.86rem;overflow-wrap:anywhere}.ss:empty{display:none}
+@media(min-width:980px){
+  .lay{grid-template-columns:260px minmax(0,1fr);align-items:start;gap:18px}
+  .side{display:flex;flex-direction:column;gap:12px;position:sticky;top:14px}
+  .chips,.dock{display:none!important}
+  .sec{scroll-margin-top:14px}
+}
+.pg{display:flex;align-items:baseline;gap:8px;margin-top:2px}.pg b{font-size:2rem;line-height:1;font-variant-numeric:tabular-nums}
+.track{height:8px;margin:10px 0 12px;border-radius:99px;background:var(--soft);overflow:hidden}
+.track i{display:block;height:100%;width:0;border-radius:inherit;background:var(--acc);transition:width .3s}
+.snav{display:grid;gap:2px}
+.snav button{display:flex;justify-content:space-between;align-items:center;width:100%;padding:0 10px;font-weight:500;text-align:left;background:transparent;color:var(--ink);border:0;border-radius:8px}
+.snav button:hover{background:var(--ro)}.snav .on{background:var(--soft);color:var(--softink)}
+.snav .done small{color:var(--acc)}
+.side .save{width:100%;min-height:50px;font-size:1.02rem}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.t{display:inline-flex;align-items:center;min-height:30px;padding:0 10px;border-radius:8px;background:var(--ro);color:var(--mut);font-weight:600;font-size:.86rem;white-space:nowrap}
+.t.neg{background:var(--soft);color:var(--softink)}.t.pos{background:var(--posbg);color:var(--pos)}
+.tags.big .t{min-height:40px;padding:0 14px;font-size:1rem}
+@media(min-width:980px) and (hover:none){.kb{display:none}}
+</style>
+<form id="f" class="wrap lay" autocomplete="off" novalidate>
+  <aside class="side">
+    <div class="panel">
+      <p class="mut sm" id="sideTitle">Phiếu mới</p>
+      <div class="pg"><b class="pct">0%</b><span id="pgText" class="mut sm"></span></div>
+      <div class="track"><i id="bar"></i></div>
+      <nav class="snav" id="sideNav" aria-label="Các phần của phiếu"></nav>
+    </div>
+    <div class="panel"><p class="mut sm">Kết cục nghiên cứu</p><div class="tags"><span class="t" data-o="sec"></span><span class="t" data-o="tm"></span></div></div>
+    <button type="button" class="save">Lưu phiếu</button>
+    <p class="ss" role="status"></p>
+    <p class="mut sm kb">⌘S để lưu · Enter sang ô kế tiếp</p>
+  </aside>
+  <div class="main">
+    <div class="panel intro">
+      <h2 id="formTitle">Phiếu mới</h2>
+      <p class="mut sm">Ô trống là chưa nhập. Ô số không đo được: gõ NA. Khi đang rung nhĩ, ghi NA cho A, E/A và LASct.</p>
+    </div>
+    <nav class="chips" id="chips" aria-label="Các phần của phiếu"></nav>
+    <div id="sections" class="main"></div>
+    <section class="panel" aria-labelledby="outT">
+      <h2 id="outT" style="font-size:1.12rem">Phân nhóm kết cục nghiên cứu</h2>
+      <div class="tags big"><span class="t" data-o="sec"></span><span class="t" data-o="tm"></span></div>
+      <p class="mut sm" style="margin-top:10px">LAA-TM dương tính khi có SEC độ 3–4, sludge hoặc huyết khối.</p>
+    </section>
+    <div id="delWrap" hidden><button type="button" id="del" class="danger">Xoá phiếu này</button></div>
+  </div>
+  <div class="dock">
+    <div class="dk"><b class="pct">0%</b><span class="t" data-o="tm"></span></div>
+    <button type="button" class="save">Lưu phiếu</button>
+    <p class="ss" role="status"></p>
+  </div>
+</form>
+
+<style>
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,148px),1fr));gap:14px 12px;margin-top:14px;align-items:start}
+@media(min-width:600px){.fields{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}}
+.wide{grid-column:1/-1}
+.f>label{display:flex;flex-wrap:wrap;align-items:flex-end;column-gap:5px;min-height:2.7em;margin-bottom:6px;font-size:.88rem;font-weight:600;line-height:1.3}
+.f.wide>label{min-height:0}
+.f small{font-weight:400;color:var(--mut)}
+.req{color:var(--err)}
+.ib{display:flex;align-items:stretch;border:1px solid var(--fline);border-radius:10px;background:var(--field);overflow:hidden}
+.ib:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px var(--ring)}
+.ib input{flex:1;width:100%;min-height:46px;padding:0 10px;border:0;background:transparent;font-size:16px;outline:none;font-variant-numeric:tabular-nums}
+.ib button{flex:none;min-width:44px;padding:0 8px;border:0;border-left:1px solid var(--line);border-radius:0;background:transparent;color:var(--acc);font-size:.8rem;font-weight:700}
+.ib .u{flex:none;display:flex;align-items:center;padding:0 12px 0 4px;color:var(--mut);font-size:.84rem;white-space:nowrap;cursor:text}
+.f.na .ib{background:var(--ro)}
+.f.bad .ib{border-color:var(--err);box-shadow:0 0 0 3px rgb(200 60 50/.15)}
+.calc{width:100%;margin-top:6px;padding:0 10px;font-size:.82rem;font-weight:600;background:var(--soft);color:var(--softink);border-radius:8px}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{padding:0;margin-bottom:8px;font-size:.88rem;font-weight:600}
+.w{display:inline-block;margin-left:6px;padding:0 6px;border-radius:6px;background:var(--soft);color:var(--softink);font-size:.75rem}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.checks label{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--fline);border-radius:999px;background:var(--field);font-weight:500;cursor:pointer;user-select:none;-webkit-user-select:none}
+.checks input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+.checks label:has(:checked){background:var(--acc);border-color:var(--acc);color:var(--on)}
+.checks label:has(:focus-visible){outline:3px solid #3a86c8;outline-offset:2px}
+.sub{padding-top:12px;border-top:1px dashed var(--line)}
+.sub h3{font-size:1rem;margin-bottom:4px}
+.score .in{max-width:260px;font-size:1.6rem;font-weight:700;min-height:56px;color:var(--acc)}
+.score .in::placeholder{font-size:1rem;font-weight:400;color:var(--mut)}
+dialog{max-width:min(92vw,420px);padding:22px;border:0;border-radius:16px;background:var(--panel);color:var(--ink);box-shadow:0 20px 60px rgb(0 0 0/.3)}
+dialog::backdrop{background:rgb(4 20 22/.55)}
+.dlg-a{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:18px}
+#dlgOk.danger{background:var(--err);color:var(--panel)}
+</style>
+<dialog id="dlg"><p id="dlgMsg"></p><div class="dlg-a"><button type="button" class="ghost" id="dlgNo">Huỷ</button><button type="button" id="dlgOk">Đồng ý</button></div></dialog>
+
+<script>
+{
+'use strict';
+const YN = ['Không', 'Có'];
+const G = [
+  ['Thông tin bệnh nhân', 'Bệnh nhân', [
+    ['patient_code', 'Mã bệnh nhân', 'text'], ['treatment_code', 'Mã điều trị', 'text'],
+    ['patient_name', 'Tên bệnh nhân', 'text'], ['collection_date', 'Ngày lấy số liệu', 'date']]],
+  ['Đặc điểm lâm sàng', 'Lâm sàng', [
+    ['age', 'Tuổi', 'number', 'năm'], ['sex', 'Giới', 'select', '', ['Nam', 'Nữ']], ['bmi', 'BMI', 'number', 'kg/m²'],
+    ['hr', 'Tần số tim', 'number', 'ck/phút'], ['sbp', 'Huyết áp tâm thu', 'number', 'mmHg'], ['dbp', 'Huyết áp tâm trương', 'number', 'mmHg']]],
+  ['Tiền sử bệnh', 'Tiền sử', [
+    ['af_type', 'Loại AF', 'select', '', ['Kịch phát', 'Dai dẳng', 'Dai dẳng kéo dài', 'Vĩnh viễn']],
+    ['af_duration', 'Thời gian mắc bệnh', 'number', 'tháng'], ['oac_duration', 'Thời gian dùng thuốc chống đông', 'number', 'tháng'],
+    ['oac_type', 'Loại thuốc chống đông', 'text'], ['hf', 'Suy tim', 'select', '', YN], ['htn', 'Tăng huyết áp', 'select', '', YN],
+    ['dm', 'Đái tháo đường', 'select', '', YN], ['stroke', 'Tiền sử đột quỵ, TIA hoặc thuyên tắc động mạch', 'select', '', YN],
+    ['vascular', 'Bệnh mạch máu (bệnh động mạch vành hoặc mạch máu ngoại biên, gồm mảng xơ vữa động mạch chủ phức tạp)', 'select', '', YN],
+    ['cha2ds2va', 'Điểm CHA₂DS₂-VA', 'number', 'điểm']]],
+  ['Cận lâm sàng', 'Xét nghiệm', [
+    ['ure', 'Ure', 'number', 'mmol/L'], ['creatinine', 'Creatinin', 'number', 'µmol/L'], ['ntprobnp', 'NT-proBNP', 'number', 'pg/mL']]],
+  ['Siêu âm tim qua thành ngực', 'TTE', [
+    ['hr_tte', 'Tần số tim TTE', 'number', 'ck/phút'], ['lad', 'LAd', 'number', 'cm'], ['lavi', 'LAVi', 'number', 'mL/m²'],
+    ['e', 'E', 'number', 'cm/s'], ['a', 'A', 'number', 'cm/s'], ['ea', 'E/A', 'number'],
+    ['e_septal', 'e’ vách', 'number', 'cm/s'], ['e_lateral', 'e’ thành bên', 'number', 'cm/s'], ['e_mean', 'e’ trung bình', 'number', 'cm/s'],
+    ['ee', 'E/e’ trung bình', 'number'], ['dt', 'DT', 'number', 'ms'], ['ivrt', 'IVRT', 'number', 'ms'],
+    ['trv', 'TRVmax', 'number', 'm/s'], ['spap', 'sPAP', 'number', 'mmHg'], ['dd', 'Dd', 'number', 'mm'], ['ds', 'Ds', 'number', 'mm'],
+    ['lvmi', 'LVMI', 'number', 'g/m²'], ['lvef', 'LVEF Biplane', 'number', '%'],
+    ['pv_s', 'S tĩnh mạch phổi', 'number', 'cm/s'], ['pv_d', 'D tĩnh mạch phổi', 'number', 'cm/s'], ['pv_sd', 'S/D', 'number']]],
+  ['Siêu âm đánh dấu mô cơ tim', 'Strain', [
+    ['lasr', 'LASr', 'number', '%'], ['lascd', 'LAScd', 'number', '%'], ['lasct', 'LASct', 'number', '%']]],
+  ['Siêu âm tim qua thực quản', 'TEE', [
+    ['hr_tee', 'Tần số tim TEE', 'number', 'ck/phút'], ['laa_orifice', 'LAA orifice diameter', 'number', 'mm'],
+    ['laa_vp', 'LAA-Vp', 'number', 'cm/s'], ['laa_fac', 'LAA-FAC', 'number', '%'], ['laa_ef', 'LAA-EF', 'number', '%'],
+    ['laa_gls', 'LAA-GLS', 'number', '%'], ['views', 'Mặt cắt đã khảo sát', 'multi', '', ['0°', '45°', '90°', '135°', 'Khác']],
+    ['optimal_angle', 'Góc tối ưu LAA-GLS', 'number', '°'],
+    ['sec', 'ACTN / SEC', 'select', '', ['0', '1', '2', '3', '4', 'Không đánh giá được']],
+    ['sludge', 'Sludge', 'select', '', YN], ['thrombus', 'Huyết khối', 'select', '', YN], ['notes', 'Ghi chú', 'textarea']]]
+];
+const groups = G.map(([title, short, fs]) => ({ title, short,
+  fields: fs.map(([key, label, type, unit = '', options = []]) => ({ key, label, type, unit, options })) }));
+const fields = groups.flatMap(g => g.fields);
+const $ = id => document.getElementById(id);
+const form = $('f'), controls = new Map(), wraps = new Map();
+const REQ = new Set(['patient_code', 'collection_date']);
+const SIGNED = new Set(['lascd', 'lasct', 'laa_gls']);
+const W = { hf: 1, htn: 1, dm: 1, stroke: 2, vascular: 1 };
+const LS = 'echo-checklist.strain.v2', DRAFT = LS + '.draft';
+const NUM = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
+const legacyUnknown = new Set();
+let mode = 'memory', rows = [], storageOK = false;
+let editingRevision = 0, dirty = false, working = false, previousScore = '', draftT = 0;
+
+const pad = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const fmtDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '') ? s.slice(8) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : '';
+const filled = v => Array.isArray(v) ? v.length > 0 : String(v ?? '').length > 0;
+function lsGet(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }
+function clearDraft() { try { localStorage.removeItem(DRAFT); } catch {} }
+
+/* ---------- build ---------- */
+const SCORE_INTRO = '<div class="wide sub"><h3>Thang điểm CHA₂DS₂-VA</h3><p class="mut sm">Tuổi lấy từ phần Lâm sàng: dưới 65 tuổi 0 điểm, 65–74 tuổi 1 điểm, từ 75 tuổi 2 điểm. Chọn Có hoặc Không cho từng yếu tố; để trống nếu chưa có dữ liệu.</p></div>';
+function fieldHtml(f) {
+  const k = f.key, w = W[k] ? '<span class="w">+' + W[k] + ' điểm</span>' : '';
+  if (f.type === 'select' || f.type === 'multi') {
+    const t = f.type === 'select' ? 'radio' : 'checkbox';
+    return `<fieldset class="f wide" id="w-${k}"><legend>${f.label}${w}</legend><div class="checks">${
+      f.options.map(o => `<label><input type="${t}" name="${k}" value="${o}">${o}</label>`).join('')}</div></fieldset>`;
+  }
+  if (k === 'cha2ds2va') return `<div class="f wide score" id="w-${k}"><label for="${k}">Điểm CHA₂DS₂-VA <small>tự tính</small></label><input id="${k}" class="in" readonly tabindex="-1" placeholder="Chưa đủ dữ liệu"></div>`;
+  const lab = `<label for="${k}">${f.label}${f.unit && f.type !== 'number' ? ' <small>' + f.unit + '</small>' : ''}${REQ.has(k) ? ' <b class="req" aria-hidden="true">*</b>' : ''}</label>`;
+  if (f.type === 'number') return `<div class="f" id="w-${k}">${lab}<div class="ib"><input id="${k}" inputmode="decimal" enterkeyhint="next" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="32"${f.unit ? ` aria-describedby="u-${k}"` : ''}>${
+    f.unit ? `<label for="${k}" class="u" id="u-${k}">${f.unit}</label>` : ''}${
+    SIGNED.has(k) ? `<button type="button" class="pm" data-k="${k}" tabindex="-1" aria-label="Đổi dấu ${f.label}">±</button>` : ''
+  }</div><button type="button" class="calc" data-k="${k}" hidden></button></div>`;
+  if (f.type === 'textarea') return `<div class="f wide" id="w-${k}">${lab}<textarea id="${k}" class="in" rows="3" maxlength="1000"></textarea></div>`;
+  const ph = { patient_code: 'Ví dụ TEST001', patient_name: 'Không bắt buộc', oac_type: 'Ví dụ apixaban' }[k];
+  const attrs = f.type === 'date' ? 'type="date"' : `type="text" enterkeyhint="next" maxlength="${k === 'patient_code' ? 64 : 1000}"`;
+  const codeAttrs = k === 'patient_code' ? ' autocapitalize="characters" autocorrect="off" spellcheck="false"' : '';
+  return `<div class="f" id="w-${k}">${lab}<input id="${k}" class="in" ${attrs}${ph ? ` placeholder="${ph}"` : ''}${codeAttrs}${REQ.has(k) ? ' required' : ''}></div>`;
+}
+$('sections').innerHTML = groups.map((g, i) => `<section class="panel sec" id="s-${i}" aria-labelledby="h-${i}"><div class="sh"><h2 id="h-${i}">${g.title}</h2><span class="cnt" data-n="${i}"></span></div><div class="fields">${
+  g.fields.map(f => (f.key === 'hf' ? SCORE_INTRO : '') + fieldHtml(f)).join('')}</div></section>`).join('');
+const navHtml = groups.map((g, i) => `<button type="button" data-s="${i}"><span>${g.short}</span><small data-n="${i}"></small></button>`).join('');
+$('chips').innerHTML = navHtml;
+$('sideNav').innerHTML = navHtml;
+for (const f of fields) {
+  controls.set(f.key, f.type === 'select' || f.type === 'multi' ? [...form.querySelectorAll(`input[name="${f.key}"]`)] : $(f.key));
+  wraps.set(f.key, $('w-' + f.key));
+}
+
+/* ---------- logic ---------- */
+function outcomeFor(r) {
+  const sec = String(r.sec ?? ''), dense = ['3', '4'].includes(sec), low = ['0', '1', '2'].includes(sec);
+  const tm = dense || r.sludge === 'Có' || r.thrombus === 'Có' ? 1 : low && r.sludge === 'Không' && r.thrombus === 'Không' ? 0 : '';
+  return { sec_group: dense ? '3–4' : low ? (sec === '0' ? '0' : '1–2') : '', dense_sec: dense ? 1 : low ? 0 : '', laa_tm: tm };
+}
+function calculateScore(r) {
+  const age = Number(r.age);
+  if (!/^\d+$/.test(String(r.age)) || !Number.isSafeInteger(age)) return '';
+  let total = age >= 75 ? 2 : age >= 65 ? 1 : 0;
+  for (const [k, p] of Object.entries(W)) {
+    if (r[k] === 'Có') total += p; else if (r[k] !== 'Không') return '';
+  }
+  return String(total);
+}
+const nv = v => v === 'NA' ? 'NA' : v === '' || v == null || !NUM.test(v) ? null : Number(v);
+const round = x => String(Math.round(x * 100) / 100);
+function ratio(a, b) { a = nv(a); b = nv(b); if (a === null || b === null) return null; if (a === 'NA' || b === 'NA') return 'NA'; return b === 0 ? null : round(a / b); }
+function mean(a, b) { a = nv(a); b = nv(b); return typeof a === 'number' && typeof b === 'number' ? round((a + b) / 2) : null; }
+const CALC = {
+  ea: r => ratio(r.e, r.a),
+  e_mean: r => mean(r.e_septal, r.e_lateral),
+  ee: r => ratio(r.e, typeof nv(r.e_mean) === 'number' ? r.e_mean : mean(r.e_septal, r.e_lateral)),
+  pv_sd: r => ratio(r.pv_s, r.pv_d)
+};
+const normNum = v => /^na$/i.test(v) ? 'NA' : v.replace(/−/g, '-').replace(',', '.');
+
+function readForm() {
+  const r = { revision: editingRevision };
+  for (const f of fields) {
+    const c = controls.get(f.key);
+    if (Array.isArray(c)) {
+      const vals = c.filter(x => x.checked).map(x => x.value);
+      r[f.key] = f.type === 'select' ? (vals[0] ?? (legacyUnknown.has(f.key) ? 'Không rõ' : '')) : vals;
+      continue;
+    }
+    const v = c.value.trim();
+    r[f.key] = f.type === 'number' ? normNum(v) : v;
+  }
+  r.cha2ds2va = calculateScore(r);
+  return r;
+}
+function checkRecord(r) {
+  if (!/^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/.test(r.patient_code))
+    return ['patient_code', 'Mã bệnh nhân bắt đầu bằng chữ hoặc số và chỉ dùng chữ Latin không dấu, số, dấu chấm, gạch ngang hoặc gạch dưới.'];
+  if (!r.collection_date) return ['collection_date', 'Chọn ngày lấy số liệu.'];
+  for (const f of fields) {
+    const v = r[f.key];
+    if (f.type === 'number' && v && v !== 'NA' && (!NUM.test(v) || !Number.isFinite(Number(v))))
+      return [f.key, 'Nhập số hoặc NA cho ' + f.label + '.'];
+  }
+  return null;
+}
+function validate(k) {
+  const f = fields.find(x => x.key === k); if (f?.type !== 'number' || k === 'cha2ds2va') return;
+  const v = normNum(controls.get(k).value.trim());
+  const bad = !!v && v !== 'NA' && !NUM.test(v);
+  wraps.get(k).classList.toggle('bad', bad);
+  controls.get(k).setAttribute('aria-invalid', bad);
+}
+
+function setTag(sel, text, cls) { for (const t of document.querySelectorAll(sel)) { t.textContent = text; t.className = 't ' + cls; } }
+function refresh() {
+  const r = readForm();
+  controls.get('cha2ds2va').value = r.cha2ds2va;
+  let total = 0;
+  groups.forEach((g, i) => {
+    const n = g.fields.filter(f => filled(r[f.key])).length; total += n;
+    for (const el of document.querySelectorAll(`[data-n="${i}"]`)) el.textContent = n + '/' + g.fields.length;
+    for (const b of document.querySelectorAll(`[data-s="${i}"]`)) b.classList.toggle('done', n === g.fields.length);
+  });
+  const pct = Math.round(total / fields.length * 100) + '%';
+  for (const el of document.querySelectorAll('.pct')) el.textContent = pct;
+  $('bar').style.width = pct;
+  $('pgText').textContent = total + '/' + fields.length + ' trường';
+  const o = outcomeFor(r);
+  setTag('[data-o="sec"]', o.sec_group ? 'SEC ' + o.sec_group : 'SEC chưa xác định', o.sec_group ? 'neg' : '');
+  setTag('[data-o="tm"]', 'LAA-TM · ' + (o.laa_tm === 1 ? 'Dương tính' : o.laa_tm === 0 ? 'Âm tính' : 'Chưa đủ dữ liệu'), o.laa_tm === 1 ? 'pos' : o.laa_tm === 0 ? 'neg' : '');
+  for (const [k, fn] of Object.entries(CALC)) {
+    const b = wraps.get(k).querySelector('.calc'), v = fn(r);
+    b.hidden = v === null || v === r[k];
+    if (!b.hidden) { b.textContent = 'Tính được ' + v + ' · bấm để điền'; b.dataset.v = v; }
+  }
+  for (const f of fields) if (f.type === 'number') wraps.get(f.key).classList.toggle('na', r[f.key] === 'NA');
+  return r;
+}
+
+/* ---------- ui helpers ---------- */
+function notify(text, error = false, actions = []) {
+  const n = $('notice');
+  n.className = 'notice' + (error ? ' err' : ''); n.hidden = !text; n.replaceChildren();
+  if (!text) return;
+  const s = document.createElement('span'); s.textContent = text; n.append(s);
+  for (const [label, fn] of actions) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'ghost'; b.textContent = label; b.onclick = fn; n.append(b);
+  }
+}
+const setState = t => { for (const el of document.querySelectorAll('.ss')) el.textContent = t; };
+function setWorking(v) {
+  working = v;
+  for (const b of document.querySelectorAll('.save,#newRecord,#exportCsv,#del,#migrate,.rm,#refresh,#syncSave,#syncOff')) b.disabled = v;
+}
+function ask(msg, ok = 'Đồng ý', danger = false) {
+  const d = $('dlg');
+  if (typeof d.showModal !== 'function') return Promise.resolve(false);
+  $('dlgMsg').textContent = msg; $('dlgOk').textContent = ok; $('dlgOk').className = danger ? 'danger' : '';
+  d.showModal(); $('dlgNo').focus();
+  return new Promise(res => {
+    const done = v => { $('dlgOk').onclick = $('dlgNo').onclick = d.oncancel = null; d.close(); res(v); };
+    $('dlgOk').onclick = () => done(true); $('dlgNo').onclick = () => done(false);
+    d.oncancel = e => { e.preventDefault(); done(false); };
+  });
+}
+async function canNavigate() {
+  if (working) return false;
+  return !dirty || ask('Các thay đổi chưa lưu sẽ bị mất. Rời phiếu này?', 'Rời phiếu', true);
+}
+function show(view) {
+  $('list').hidden = view !== 'list'; form.hidden = view !== 'form';
+  $('tabForm').setAttribute('aria-pressed', view === 'form'); $('tabList').setAttribute('aria-pressed', view === 'list');
+  if (view === 'list') loadList();
+  window.scrollTo(0, 0);
+}
+function setTitle() {
+  const t = editingRevision ? 'Chỉnh sửa phiếu ' + controls.get('patient_code').value : 'Phiếu mới';
+  $('formTitle').textContent = t; $('sideTitle').textContent = t;
+  $('delWrap').hidden = !editingRevision || !revealDel;
+}
+function openForm(r = {}, fresh = false) {
+  form.reset(); legacyUnknown.clear();
+  previousScore = String(r.cha2ds2va ?? ''); editingRevision = Number(r.revision || 0);
+  for (const f of fields) {
+    const c = controls.get(f.key), v = r[f.key];
+    if (f.type === 'select' && v === 'Không rõ') legacyUnknown.add(f.key);
+    if (Array.isArray(c)) {
+      const sel = Array.isArray(v) ? v : String(v ?? '').split(' | ');
+      for (const box of c) box.checked = sel.includes(box.value);
+    } else c.value = v ?? '';
+    validate(f.key);
+  }
+  if (fresh && !r.collection_date) controls.get('collection_date').value = today();
+  controls.get('patient_code').readOnly = editingRevision > 0;
+  revealDel = false; setTitle(); setState(''); dirty = false; refresh(); show('form');
+}
+
+/* ---------- storage ---------- */
+const CFG = LS + '.sync', CACHE = LS + '.cache';
+let api = lsGet(CFG), listBusy = false, edits = 0;
+const conflict = 'Mã đã tồn tại hoặc phiếu đã thay đổi ở thiết bị khác. Mở phiếu trong Danh sách trước khi sửa.';
+function errMsg(e) {
+  if (e?.code === 'auth') return 'Mã kết nối sai hoặc đã đổi. Dán lại mã kết nối ở cuối trang Danh sách.';
+  if (e?.code === 'conflict') return conflict;
+  return e?.message || String(e);
+}
+async function call(action, payload = {}) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 25000);
+  let res, data;
+  try {
+    res = await fetch(api.url, { method: 'POST', body: JSON.stringify({ action, key: api.key, ...payload }), redirect: 'follow', signal: ctl.signal });
+    data = await res.json();
+  } catch (e) {
+    throw new Error(e.name === 'AbortError' ? 'Google Drive chưa trả lời (mạng chậm). Bản nháp vẫn giữ trên máy này.'
+      : 'Không kết nối được Google Drive. Kiểm tra mạng; bản nháp vẫn giữ trên máy này.');
+  } finally { clearTimeout(t); }
+  if (!data?.ok) throw Object.assign(new Error(data?.error || 'Lỗi máy chủ.'), { code: data?.code });
+  return data;
+}
+function putRow(saved) {
+  const i = rows.findIndex(x => x.patient_code === saved.patient_code);
+  rows = rows.slice(); if (i < 0) rows.push(saved); else rows[i] = saved;
+}
+async function saveRec(data) {
+  const rec = { ...data, ...outcomeFor(data) };
+  if (mode === 'sheet') { const saved = (await call('save', { record: rec })).record; putRow(saved); lsSet(CACHE, rows); return saved; }
+  const old = rows.find(x => x.patient_code === data.patient_code);
+  const rev = old ? Number(old.revision || 0) : 0;
+  if (editingRevision !== rev) throw new Error(conflict);
+  const saved = { ...rec, updated_at: new Date().toISOString(), revision: rev + 1 };
+  putRow(saved);
+  if (mode === 'local') lsSet(LS, rows);
+  return saved;
+}
+function setMode() {
+  mode = api?.url ? 'sheet' : storageOK ? 'local' : 'memory';
+  const on = mode === 'sheet';
+  $('syncForm').hidden = on; $('syncOn').hidden = !on;
+  $('syncInfo').textContent = on
+    ? 'Đã kết nối. Phiếu tự lưu lên Google Sheet trên Drive của bạn mỗi 30 giây khi có thay đổi; máy tính và điện thoại cùng xem một danh sách.'
+    : 'Chưa kết nối: phiếu chỉ lưu trên trình duyệt này. Dán mã kết nối để lưu lên Google Drive và xem chung danh sách trên mọi máy.';
+  const sl = $('sheetLink'), ok = /^https:\/\/docs\.google\.com\//.test(api?.sheetUrl || '');
+  sl.hidden = !on || !ok; if (ok) sl.href = api.sheetUrl;
+  const local = on ? (lsGet(LS) || []) : [];
+  $('migrate').hidden = !local.length;
+  $('migrate').textContent = 'Đưa ' + local.length + ' phiếu đang lưu riêng trên máy này lên Google Drive';
+}
+async function loadList(quiet) {
+  if (mode !== 'sheet') { if (mode === 'local') rows = lsGet(LS) || []; renderList(); return; }
+  renderList();
+  if (listBusy) return; listBusy = true;
+  if (!quiet) $('count').textContent = 'Đang tải từ Google Drive…';
+  try { rows = (await call('list')).records; lsSet(CACHE, rows); if ($('notice').classList.contains('err')) notify(''); }
+  catch (e) { if (!quiet) notify('Chưa tải được danh sách từ Google Drive (đang hiện bản lưu gần nhất). ' + errMsg(e), true); }
+  finally { listBusy = false; renderList(); }
+}
+async function connectWith(code) {
+  const m = String(code).trim().match(/^(https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec)#([\w-]{16,})$/);
+  if (!m) return notify('Mã kết nối không đúng dạng (https://script.google.com/macros/s/…/exec#…).', true);
+  const prev = api; api = { url: m[1], key: m[2] };
+  setWorking(true);
+  try {
+    api.sheetUrl = (await call('ping')).sheetUrl;
+    lsSet(CFG, api); $('syncCode').value = ''; setMode();
+    notify('Đã kết nối Google Drive.');
+    await loadList(true);
+  } catch (e) { api = prev; setMode(); notify('Chưa kết nối được. ' + errMsg(e), true); }
+  finally { setWorking(false); }
+}
+
+/* ---------- list ---------- */
+let revealed = null, revealDel = false;
+// One tap/click runs `single` after a short pause; a second tap within 300 ms runs `double` instead (works on iPhone too).
+function onDouble(el, single, double) {
+  let t = 0;
+  return () => {
+    if (t) { clearTimeout(t); t = 0; double(); return; }
+    t = setTimeout(() => { t = 0; single(); }, 300);
+  };
+}
+function renderList() {
+  const q = $('search').value.trim().toLowerCase();
+  const all = rows.slice().sort((a, b) => String(b.updated_at || '').localeCompare(String(a.updated_at || '')));
+  const list = all.filter(r => !q || String(r.patient_code).toLowerCase().includes(q) || String(r.patient_name || '').toLowerCase().includes(q));
+  $('nRec').textContent = rows.length ? '· ' + rows.length : '';
+  $('count').textContent = q ? list.length + '/' + rows.length + ' phiếu' : rows.length + ' phiếu';
+  $('empty').hidden = rows.length > 0;
+  $('records').replaceChildren(...list.map(r => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'rec';
+    b.innerHTML = '<span class="rc"><b></b><small></small></span><span class="t"></span><span class="rp"></span>';
+    b.querySelector('b').textContent = r.patient_code;
+    b.querySelector('small').textContent = [fmtDate(r.collection_date), r.patient_name].filter(Boolean).join(' · ') || 'Chưa có ngày';
+    const tm = outcomeFor(r).laa_tm, t = b.querySelector('.t');
+    t.textContent = tm === 1 ? 'LAA-TM +' : tm === 0 ? 'LAA-TM −' : 'LAA-TM ?'; t.className = 't ' + (tm === 1 ? 'pos' : tm === 0 ? 'neg' : '');
+    b.querySelector('.rp').textContent = Math.round(fields.filter(f => filled(r[f.key])).length / fields.length * 100) + '%';
+    b.setAttribute('aria-label', 'Mở phiếu ' + r.patient_code);
+    b.onclick = onDouble(b, () => openRecord(r.patient_code), () => { revealed = revealed === r.patient_code ? null : r.patient_code; renderList(); });
+    const w = document.createElement('div'); w.className = 'recw';
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'rm'; x.textContent = 'Xoá';
+    x.hidden = revealed !== r.patient_code;
+    x.setAttribute('aria-label', 'Xoá phiếu ' + r.patient_code);
+    x.onclick = () => deleteRecord(r.patient_code);
+    w.append(b, x);
+    return w;
+  }));
+}
+async function openRecord(code) {
+  if (!(await canNavigate())) return;
+  setWorking(true);
+  try {
+    const latest = mode === 'sheet' ? (await call('get', { code })).record : rows.find(r => r.patient_code === code);
+    if (!latest) throw new Error('Phiếu không còn trong danh sách.');
+    clearDraft(); openForm(latest); notify('');
+  } catch (e) { notify(e?.code === 'notfound' ? 'Phiếu đã bị xoá ở thiết bị khác.' : errMsg(e), true); loadList(true); }
+  finally { setWorking(false); }
+}
+function exportCsv() {
+  if (!rows.length) return notify('Chưa có phiếu để xuất.', true);
+  const keys = fields.map(f => f.key).filter(k => k !== 'patient_name').concat('sec_group', 'dense_sec', 'laa_tm', 'updated_at', 'revision');
+  const numeric = new Set(fields.filter(f => f.type === 'number').map(f => f.key));
+  const cell = (v, txt) => { let s = Array.isArray(v) ? v.join(' | ') : String(v ?? ''); if (txt && /^\s*[=+@-]/.test(s)) s = "'" + s; return '"' + s.replaceAll('"', '""') + '"'; };
+  const csv = [keys.join(',')].concat(rows.map(r => keys.map(k => cell(r[k], !numeric.has(k))).join(','))).join('\r\n');
+  const url = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
+  const a = document.createElement('a'); a.href = url; a.download = 'echo-checklist-' + today() + '.csv';
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 15000);
+  notify('CSV gồm mã bệnh nhân, ngày lấy số liệu, các chỉ số và ghi chú; không kèm tên.');
+}
+
+/* ---------- actions ---------- */
+async function doSave(auto = false) {
+  if (working || (!auto && form.hidden)) return;
+  const data = readForm(), issue = checkRecord(data);
+  if (issue) {
+    if (auto) return setState('Chưa tự lưu: ' + issue[1]);
+    setState(issue[1]); notify(issue[1], true);
+    const c = controls.get(issue[0]); wraps.get(issue[0]).scrollIntoView({ block: 'center' }); (Array.isArray(c) ? c[0] : c).focus({ preventScroll: true });
+    return;
+  }
+  if (previousScore && data.cha2ds2va === '') {
+    if (auto) return setState('Chưa tự lưu: thiếu dữ liệu tính CHA₂DS₂-VA, bấm Lưu phiếu để xác nhận.');
+    if (!(await ask('Thiếu dữ liệu để tính CHA₂DS₂-VA. Thay điểm đã lưu (' + previousScore + ') bằng ô trống?', 'Thay bằng ô trống'))) return;
+  }
+  const mark = edits;
+  setWorking(true); setState(auto ? 'Đang tự lưu…' : 'Đang lưu…'); if (!auto) notify('');
+  try {
+    const saved = await saveRec(data);
+    previousScore = data.cha2ds2va; editingRevision = saved.revision;
+    controls.get('patient_code').readOnly = true; setTitle();
+    dirty = edits !== mark; if (!dirty) clearDraft();
+    renderList();
+    const at = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+    setState((auto ? 'Tự lưu ' : 'Đã lưu ') + (mode === 'sheet' ? 'lên Google Drive lúc ' : mode === 'local' ? 'trên máy này lúc ' : 'trong phiên lúc ') + at);
+  } catch (e) {
+    setState((auto ? 'Chưa tự lưu được. ' : 'Chưa lưu được. ') + errMsg(e));
+    if (!auto || e?.code === 'conflict' || e?.code === 'auth') notify('Chưa lưu được. ' + errMsg(e), true);
+  } finally { setWorking(false); }
+}
+function saveDraft() { if (dirty) lsSet(DRAFT, { rec: readForm(), ts: Date.now() }); }
+function setActive(i) {
+  for (const b of document.querySelectorAll('[data-s]')) b.classList.toggle('on', +b.dataset.s === i);
+  const box = $('chips'), c = box.querySelector(`[data-s="${i}"]`);
+  if (c && box.offsetParent !== null) box.scrollTo({ left: c.offsetLeft - box.clientWidth / 2 + c.clientWidth / 2, behavior: 'smooth' });
+}
+
+form.addEventListener('submit', e => { e.preventDefault(); doSave(); });
+form.addEventListener('input', () => { dirty = true; edits++; refresh(); setState(''); clearTimeout(draftT); draftT = setTimeout(saveDraft, 700); });
+form.addEventListener('change', e => { if (e.target.id) validate(e.target.id); });
+let wasChecked = null;
+form.addEventListener('pointerdown', e => { const i = e.target.closest('.checks label')?.querySelector('input[type=radio]'); wasChecked = i?.checked ? i : null; });
+form.addEventListener('click', e => {
+  const t = e.target;
+  if (t.matches?.('input[type=radio]') && t === wasChecked) { t.checked = false; wasChecked = null; form.dispatchEvent(new Event('input')); return; }
+  const b = t.closest?.('button'); if (!b) return;
+  if (b.classList.contains('save')) return doSave();
+  if (b.dataset.s) return $('s-' + b.dataset.s).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  const k = b.dataset.k; if (!k) return;
+  const inp = controls.get(k), v = inp.value.trim();
+  if (b.classList.contains('calc')) inp.value = b.dataset.v;
+  else if (b.classList.contains('pm')) {
+    if (/^na$/i.test(v)) return;
+    inp.value = v.startsWith('-') || v.startsWith('−') ? v.slice(1) : '-' + v;
+    if (!v) inp.focus();
+  }
+  validate(k); form.dispatchEvent(new Event('input'));
+});
+form.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.isComposing) return;
+  const t = e.target;
+  if (t.tagName === 'BUTTON' || (t.tagName === 'TEXTAREA' && !(e.metaKey || e.ctrlKey))) return;
+  e.preventDefault();
+  if (e.metaKey || e.ctrlKey) return doSave();
+  const list = [...form.querySelectorAll('input:not([readonly]):not([type=radio]):not([type=checkbox]),textarea')];
+  const next = list[list.indexOf(t) + 1];
+  if (next && list.indexOf(t) >= 0) next.focus(); else t.blur();
+});
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); doSave(); }
+});
+$('tabForm').onclick = () => show('form');
+$('tabList').onclick = () => show('list');
+$('newRecord').onclick = async () => {
+  if (!(await canNavigate())) return;
+  clearDraft(); openForm({}, true); notify('');
+  if (matchMedia('(hover:hover)').matches) controls.get('patient_code').focus();
+};
+$('search').addEventListener('input', renderList);
+$('exportCsv').onclick = exportCsv;
+$('refresh').onclick = () => loadList();
+$('syncSave').onclick = () => connectWith($('syncCode').value);
+$('syncCode').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); connectWith($('syncCode').value); } });
+$('syncOff').onclick = async () => {
+  if (!(await ask('Ngắt kết nối Google Drive trên máy này? Dữ liệu trên Drive vẫn giữ nguyên; muốn dùng lại cần dán lại mã kết nối.', 'Ngắt kết nối', true))) return;
+  api = null; try { localStorage.removeItem(CFG); localStorage.removeItem(CACHE); } catch {}
+  rows = []; setMode(); loadList(); notify('Đã ngắt kết nối trên máy này.');
+};
+async function deleteRecord(code) {
+  if (working || !code) return;
+  if (!(await ask('Bạn có đồng ý xoá phiếu ' + code + ' không? Thao tác này không hoàn tác được.', 'Đồng ý xoá', true))) return;
+  const current = editingRevision && controls.get('patient_code').value === code;
+  setWorking(true);
+  try {
+    if (mode === 'sheet') await call('delete', { code });
+    rows = rows.filter(r => r.patient_code !== code);
+    lsSet(mode === 'sheet' ? CACHE : LS, rows);
+    revealed = null;
+    if (current) { clearDraft(); openForm({}, true); show('list'); }
+    renderList(); notify('Đã xoá phiếu ' + code + '.');
+  } catch (e) { notify('Chưa xoá được. ' + errMsg(e), true); } finally { setWorking(false); }
+}
+document.querySelector('.intro').addEventListener('click', onDouble(null, () => {}, () => {
+  if (!editingRevision) return;
+  revealDel = !revealDel; setTitle();
+  if (revealDel) $('delWrap').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}));
+$('del').onclick = () => { if (editingRevision) deleteRecord(controls.get('patient_code').value); };
+$('migrate').onclick = async () => {
+  const local = lsGet(LS) || []; let up = 0; const left = [];
+  setWorking(true);
+  try {
+    for (const r of local) {
+      const res = await call('import', { record: r });
+      if (res.skipped) left.push(r); else up++;
+    }
+    lsSet(LS, left);
+    notify('Đã đưa ' + up + ' phiếu lên Google Drive.' + (left.length ? ' ' + left.length + ' phiếu trùng mã đã có trên Drive nên giữ lại trên máy.' : ''));
+  } catch (e) { notify('Chưa đưa hết được. ' + errMsg(e), true); }
+  finally { setWorking(false); setMode(); loadList(true); }
+};
+const io = new IntersectionObserver(es => { for (const en of es) if (en.isIntersecting) setActive(+en.target.id.slice(2)); }, { rootMargin: '-25% 0px -65% 0px' });
+for (const s of document.querySelectorAll('.sec')) io.observe(s);
+window.addEventListener('beforeunload', e => { if (!dirty) return; saveDraft(); e.preventDefault(); e.returnValue = ''; });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) saveDraft();
+  else if (!$('list').hidden) loadList(true);
+});
+// Every 30 s: save changed work, and refresh the shared list while it is on screen.
+setInterval(() => {
+  if (document.hidden) return;
+  if (dirty && !working && document.activeElement !== controls.get('patient_code')) doSave(true);
+  else if (!$('list').hidden && mode === 'sheet' && !working) loadList(true);
+}, 30000);
+
+/* ---------- start ---------- */
+storageOK = lsSet(LS + '.probe', 1);
+const hashCode = location.hash.startsWith('#ket-noi=') ? decodeURIComponent(location.hash.slice(9)) : '';
+if (hashCode) history.replaceState(null, '', location.pathname + location.search);
+setMode();
+rows = mode === 'sheet' ? (lsGet(CACHE) || []) : mode === 'local' ? (lsGet(LS) || []) : [];
+openForm({}, true);
+const dr = lsGet(DRAFT);
+if (dr?.rec && fields.some(f => !['collection_date', 'cha2ds2va'].includes(f.key) && filled(dr.rec[f.key]))) {
+  const at = new Date(dr.ts).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
+  notify('Có bản nháp chưa lưu' + (dr.rec.patient_code ? ' (' + dr.rec.patient_code + ')' : '') + ' lúc ' + at + '.', false, [
+    ['Khôi phục', () => { openForm(dr.rec); dirty = true; notify('Đã khôi phục bản nháp. Phiếu sẽ tự lưu sau 30 giây.'); }],
+    ['Bỏ nháp', () => { clearDraft(); notify(''); }]]);
+}
+if (hashCode) connectWith(hashCode); else if (mode === 'sheet') loadList(true);
+else renderList();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>

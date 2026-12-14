@@ -186,14 +186,14 @@ textarea.in{min-height:96px;resize:vertical}
   <div class="main">
     <div class="panel intro">
       <h2 id="formTitle">Phiếu mới</h2>
-      <p class="mut sm">Ô trống là chưa nhập. Ô số không đo được: gõ NA. Khi đang rung nhĩ, ghi NA cho A, E/A và LASct.</p>
+      <p class="mut sm">Ô trống là chưa nhập. Ô số không đo được: gõ NA. Khi đang rung nhĩ, ghi NA cho LASct ở cả hai mặt cắt.</p>
     </div>
     <nav class="chips" id="chips" aria-label="Các phần của phiếu"></nav>
     <div id="sections" class="main"></div>
     <section class="panel" aria-labelledby="outT">
       <h2 id="outT" style="font-size:1.12rem">Phân nhóm kết cục nghiên cứu</h2>
       <div class="tags big"><span class="t" data-o="sec"></span><span class="t" data-o="tm"></span></div>
-      <p class="mut sm" style="margin-top:10px">LAA-TM dương tính khi có SEC độ 3–4, sludge hoặc huyết khối.</p>
+      <p class="mut sm" style="margin-top:10px">LAA-TM dương tính khi có SEC độ 3–4 hoặc huyết khối.</p>
     </section>
     <div id="delWrap" hidden><button type="button" id="del" class="danger">Xoá phiếu này</button></div>
   </div>
@@ -230,6 +230,9 @@ legend{padding:0;margin-bottom:8px;font-size:.88rem;font-weight:600}
 .checks label:has(:focus-visible){outline:3px solid #3a86c8;outline-offset:2px}
 .sub{padding-top:12px;border-top:1px dashed var(--line)}
 .sub h3{font-size:1rem;margin-bottom:4px}
+.subh{font-size:.98rem;margin:6px 0 -4px;padding-top:10px;border-top:1px dashed var(--line);color:var(--softink)}
+.subh:first-child{border-top:0;padding-top:0}
+.ib.auto{background:var(--ro)}.ib.auto input{color:var(--acc);font-weight:600}
 .score .in{max-width:260px;font-size:1.6rem;font-weight:700;min-height:56px;color:var(--acc)}
 .score .in::placeholder{font-size:1rem;font-weight:400;color:var(--mut)}
 dialog{max-width:min(92vw,420px);padding:22px;border:0;border-radius:16px;background:var(--panel);color:var(--ink);box-shadow:0 20px 60px rgb(0 0 0/.3)}
@@ -248,34 +251,41 @@ const G = [
     ['patient_code', 'Mã bệnh nhân', 'text'], ['treatment_code', 'Mã điều trị', 'text'],
     ['patient_name', 'Tên bệnh nhân', 'text'], ['collection_date', 'Ngày lấy số liệu', 'date']]],
   ['Đặc điểm lâm sàng', 'Lâm sàng', [
-    ['age', 'Tuổi', 'number', 'năm'], ['sex', 'Giới', 'select', '', ['Nam', 'Nữ']], ['bmi', 'BMI', 'number', 'kg/m²'],
+    ['age', 'Tuổi', 'number', 'năm'], ['sex', 'Giới', 'select', '', ['Nam', 'Nữ']],
+    ['height_cm', 'Chiều cao', 'number', 'cm'], ['weight_kg', 'Cân nặng', 'number', 'kg'], ['bmi', 'BMI', 'number', 'kg/m²'],
     ['hr', 'Tần số tim', 'number', 'ck/phút'], ['sbp', 'Huyết áp tâm thu', 'number', 'mmHg'], ['dbp', 'Huyết áp tâm trương', 'number', 'mmHg']]],
   ['Tiền sử bệnh', 'Tiền sử', [
     ['af_type', 'Loại AF', 'select', '', ['Kịch phát', 'Dai dẳng', 'Dai dẳng kéo dài', 'Vĩnh viễn']],
     ['af_duration', 'Thời gian mắc bệnh', 'number', 'tháng'], ['oac_duration', 'Thời gian dùng thuốc chống đông', 'number', 'tháng'],
-    ['oac_type', 'Loại thuốc chống đông', 'text'], ['hf', 'Suy tim', 'select', '', YN], ['htn', 'Tăng huyết áp', 'select', '', YN],
+    ['oac_class', 'Loại thuốc chống đông', 'select', '', ['VKA', 'NOAC']], ['hf', 'Suy tim', 'select', '', YN], ['htn', 'Tăng huyết áp', 'select', '', YN],
     ['dm', 'Đái tháo đường', 'select', '', YN], ['stroke', 'Tiền sử đột quỵ, TIA hoặc thuyên tắc động mạch', 'select', '', YN],
     ['vascular', 'Bệnh mạch máu (bệnh động mạch vành hoặc mạch máu ngoại biên, gồm mảng xơ vữa động mạch chủ phức tạp)', 'select', '', YN],
     ['cha2ds2va', 'Điểm CHA₂DS₂-VA', 'number', 'điểm']]],
   ['Cận lâm sàng', 'Xét nghiệm', [
-    ['ure', 'Ure', 'number', 'mmol/L'], ['creatinine', 'Creatinin', 'number', 'µmol/L'], ['ntprobnp', 'NT-proBNP', 'number', 'pg/mL']]],
+    ['tni', 'Troponin I (TnI)', 'number', 'ng/L'], ['creatinine', 'Creatinin', 'number', 'µmol/L'], ['ntprobnp', 'NT-proBNP', 'number', 'pg/mL']]],
   ['Siêu âm tim qua thành ngực', 'TTE', [
     ['hr_tte', 'Tần số tim TTE', 'number', 'ck/phút'], ['lad', 'LAd', 'number', 'cm'], ['lavi', 'LAVi', 'number', 'mL/m²'],
-    ['e', 'E', 'number', 'cm/s'], ['a', 'A', 'number', 'cm/s'], ['ea', 'E/A', 'number'],
+    ['e', 'E', 'number', 'cm/s'],
     ['e_septal', 'e’ vách', 'number', 'cm/s'], ['e_lateral', 'e’ thành bên', 'number', 'cm/s'], ['e_mean', 'e’ trung bình', 'number', 'cm/s'],
-    ['ee', 'E/e’ trung bình', 'number'], ['dt', 'DT', 'number', 'ms'], ['ivrt', 'IVRT', 'number', 'ms'],
+    ['ee_septal', 'E/e’ vách', 'number'], ['ee_lateral', 'E/e’ thành bên', 'number'], ['ee', 'E/e’ trung bình', 'number'],
+    ['dt', 'DT', 'number', 'ms'], ['ivrt', 'IVRT', 'number', 'ms'],
     ['trv', 'TRVmax', 'number', 'm/s'], ['spap', 'sPAP', 'number', 'mmHg'], ['dd', 'Dd', 'number', 'mm'], ['ds', 'Ds', 'number', 'mm'],
     ['lvmi', 'LVMI', 'number', 'g/m²'], ['lvef', 'LVEF Biplane', 'number', '%'],
     ['pv_s', 'S tĩnh mạch phổi', 'number', 'cm/s'], ['pv_d', 'D tĩnh mạch phổi', 'number', 'cm/s'], ['pv_sd', 'S/D', 'number']]],
   ['Siêu âm đánh dấu mô cơ tim', 'Strain', [
-    ['lasr', 'LASr', 'number', '%'], ['lascd', 'LAScd', 'number', '%'], ['lasct', 'LASct', 'number', '%']]],
+    ['lasr_4ac', 'LASr · 4AC', 'number', '%'], ['lascd_4ac', 'LAScd · 4AC', 'number', '%'], ['lasct_4ac', 'LASct · 4AC', 'number', '%'],
+    ['lasr_2ac', 'LASr · 2AC', 'number', '%'], ['lascd_2ac', 'LAScd · 2AC', 'number', '%'], ['lasct_2ac', 'LASct · 2AC', 'number', '%'],
+    ['lasr_mean', 'LASr · trung bình', 'number', '%'], ['lascd_mean', 'LAScd · trung bình', 'number', '%'], ['lasct_mean', 'LASct · trung bình', 'number', '%']]],
   ['Siêu âm tim qua thực quản', 'TEE', [
-    ['hr_tee', 'Tần số tim TEE', 'number', 'ck/phút'], ['laa_orifice', 'LAA orifice diameter', 'number', 'mm'],
+    ['hr_tee', 'Tần số tim TEE', 'number', 'ck/phút'],
+    ['laa_shape', 'Hình dáng tiểu nhĩ trái', 'select', '', ['Cánh gà', 'Xương rồng', 'Ống gió', 'Súp lơ']],
+    ['laa_lobes', 'Số thùy tiểu nhĩ trái', 'number'], ['laa_orifice_area', 'Diện tích cổ LAA', 'number', 'cm²'],
+    ['laa_orifice', 'LAA orifice diameter', 'number', 'mm'],
     ['laa_vp', 'LAA-Vp', 'number', 'cm/s'], ['laa_fac', 'LAA-FAC', 'number', '%'], ['laa_ef', 'LAA-EF', 'number', '%'],
-    ['laa_gls', 'LAA-GLS', 'number', '%'], ['views', 'Mặt cắt đã khảo sát', 'multi', '', ['0°', '45°', '90°', '135°', 'Khác']],
-    ['optimal_angle', 'Góc tối ưu LAA-GLS', 'number', '°'],
+    ['laa_gls', 'LAASr', 'number', '%'], ['views', 'Mặt cắt đã khảo sát', 'multi', '', ['0°', '45°', '90°', '135°', 'Khác']],
+    ['optimal_angle', 'Góc tối ưu đánh giá LAA', 'number', '°'],
     ['sec', 'ACTN / SEC', 'select', '', ['0', '1', '2', '3', '4', 'Không đánh giá được']],
-    ['sludge', 'Sludge', 'select', '', YN], ['thrombus', 'Huyết khối', 'select', '', YN], ['notes', 'Ghi chú', 'textarea']]]
+    ['thrombus', 'Huyết khối', 'select', '', YN], ['notes', 'Ghi chú', 'textarea']]]
 ];
 const groups = G.map(([title, short, fs]) => ({ title, short,
   fields: fs.map(([key, label, type, unit = '', options = []]) => ({ key, label, type, unit, options })) }));
@@ -283,7 +293,10 @@ const fields = groups.flatMap(g => g.fields);
 const $ = id => document.getElementById(id);
 const form = $('f'), controls = new Map(), wraps = new Map();
 const REQ = new Set(['patient_code', 'collection_date']);
-const SIGNED = new Set(['lascd', 'lasct', 'laa_gls']);
+const SIGNED = new Set(['lascd_4ac', 'lasct_4ac', 'lascd_2ac', 'lasct_2ac']);
+// Fields the form fills in itself (read-only): BMI from height and weight, strain means from 4AC and 2AC.
+const AUTO = { bmi: 'Tự tính từ chiều cao và cân nặng', lasr_mean: 'Cần đủ hai số đo', lascd_mean: 'Cần đủ hai số đo', lasct_mean: 'Cần đủ hai số đo' };
+const SUBHEAD = { lasr_4ac: 'Mặt cắt 4 buồng (4AC)', lasr_2ac: 'Mặt cắt 2 buồng (2AC)', lasr_mean: 'Trung bình 4AC và 2AC' };
 const W = { hf: 1, htn: 1, dm: 1, stroke: 2, vascular: 1 };
 const LS = 'echo-checklist.strain.v2', DRAFT = LS + '.draft';
 const NUM = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
@@ -310,6 +323,7 @@ function fieldHtml(f) {
   }
   if (k === 'cha2ds2va') return `<div class="f wide score" id="w-${k}"><label for="${k}">Điểm CHA₂DS₂-VA <small>tự tính</small></label><input id="${k}" class="in" readonly tabindex="-1" placeholder="Chưa đủ dữ liệu"></div>`;
   const lab = `<label for="${k}">${f.label}${f.unit && f.type !== 'number' ? ' <small>' + f.unit + '</small>' : ''}${REQ.has(k) ? ' <b class="req" aria-hidden="true">*</b>' : ''}</label>`;
+  if (AUTO[k]) return `<div class="f" id="w-${k}"><label for="${k}">${f.label} <small>tự tính</small></label><div class="ib auto"><input id="${k}" readonly tabindex="-1" placeholder="${AUTO[k]}">${f.unit ? `<label for="${k}" class="u">${f.unit}</label>` : ''}</div></div>`;
   if (f.type === 'number') return `<div class="f" id="w-${k}">${lab}<div class="ib"><input id="${k}" inputmode="decimal" enterkeyhint="next" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="32"${f.unit ? ` aria-describedby="u-${k}"` : ''}>${
     f.unit ? `<label for="${k}" class="u" id="u-${k}">${f.unit}</label>` : ''}${
     SIGNED.has(k) ? `<button type="button" class="pm" data-k="${k}" tabindex="-1" aria-label="Đổi dấu ${f.label}">±</button>` : ''
@@ -321,7 +335,7 @@ function fieldHtml(f) {
   return `<div class="f" id="w-${k}">${lab}<input id="${k}" class="in" ${attrs}${ph ? ` placeholder="${ph}"` : ''}${codeAttrs}${REQ.has(k) ? ' required' : ''}></div>`;
 }
 $('sections').innerHTML = groups.map((g, i) => `<section class="panel sec" id="s-${i}" aria-labelledby="h-${i}"><div class="sh"><h2 id="h-${i}">${g.title}</h2><span class="cnt" data-n="${i}"></span></div><div class="fields">${
-  g.fields.map(f => (f.key === 'hf' ? SCORE_INTRO : '') + fieldHtml(f)).join('')}</div></section>`).join('');
+  g.fields.map(f => (f.key === 'hf' ? SCORE_INTRO : '') + (SUBHEAD[f.key] ? '<h3 class="wide subh">' + SUBHEAD[f.key] + '</h3>' : '') + fieldHtml(f)).join('')}</div></section>`).join('');
 const navHtml = groups.map((g, i) => `<button type="button" data-s="${i}"><span>${g.short}</span><small data-n="${i}"></small></button>`).join('');
 $('chips').innerHTML = navHtml;
 $('sideNav').innerHTML = navHtml;
@@ -333,7 +347,7 @@ for (const f of fields) {
 /* ---------- logic ---------- */
 function outcomeFor(r) {
   const sec = String(r.sec ?? ''), dense = ['3', '4'].includes(sec), low = ['0', '1', '2'].includes(sec);
-  const tm = dense || r.sludge === 'Có' || r.thrombus === 'Có' ? 1 : low && r.sludge === 'Không' && r.thrombus === 'Không' ? 0 : '';
+  const tm = dense || r.thrombus === 'Có' ? 1 : low && r.thrombus === 'Không' ? 0 : '';
   return { sec_group: dense ? '3–4' : low ? (sec === '0' ? '0' : '1–2') : '', dense_sec: dense ? 1 : low ? 0 : '', laa_tm: tm };
 }
 function calculateScore(r) {
@@ -350,11 +364,15 @@ const round = x => String(Math.round(x * 100) / 100);
 function ratio(a, b) { a = nv(a); b = nv(b); if (a === null || b === null) return null; if (a === 'NA' || b === 'NA') return 'NA'; return b === 0 ? null : round(a / b); }
 function mean(a, b) { a = nv(a); b = nv(b); return typeof a === 'number' && typeof b === 'number' ? round((a + b) / 2) : null; }
 const CALC = {
-  ea: r => ratio(r.e, r.a),
   e_mean: r => mean(r.e_septal, r.e_lateral),
+  ee_septal: r => ratio(r.e, r.e_septal),
+  ee_lateral: r => ratio(r.e, r.e_lateral),
   ee: r => ratio(r.e, typeof nv(r.e_mean) === 'number' ? r.e_mean : mean(r.e_septal, r.e_lateral)),
   pv_sd: r => ratio(r.pv_s, r.pv_d)
 };
+function strainMean(a, b) { a = nv(a); b = nv(b); return typeof a === 'number' && typeof b === 'number' ? String(Number((a / 2 + b / 2).toPrecision(12))) : ''; }
+function calcBmi(h, w) { h = nv(h); w = nv(w); if (typeof h !== 'number' || typeof w !== 'number' || h <= 0 || w <= 0) return ''; return String(Number((w / (h / 100) ** 2).toFixed(2))); }
+let legacyBmi = '';
 const normNum = v => /^na$/i.test(v) ? 'NA' : v.replace(/−/g, '-').replace(',', '.');
 
 function readForm() {
@@ -369,6 +387,8 @@ function readForm() {
     const v = c.value.trim();
     r[f.key] = f.type === 'number' ? normNum(v) : v;
   }
+  r.bmi = r.height_cm === '' && r.weight_kg === '' ? legacyBmi : calcBmi(r.height_cm, r.weight_kg);
+  for (const m of ['lasr', 'lascd', 'lasct']) r[m + '_mean'] = strainMean(r[m + '_4ac'], r[m + '_2ac']);
   r.cha2ds2va = calculateScore(r);
   return r;
 }
@@ -380,6 +400,8 @@ function checkRecord(r) {
     const v = r[f.key];
     if (f.type === 'number' && v && v !== 'NA' && (!NUM.test(v) || !Number.isFinite(Number(v))))
       return [f.key, 'Nhập số hoặc NA cho ' + f.label + '.'];
+    if (['height_cm', 'weight_kg'].includes(f.key) && v && v !== 'NA' && Number(v) <= 0) return [f.key, f.label + ' phải lớn hơn 0.'];
+    if (f.key === 'laa_lobes' && v && v !== 'NA' && (!Number.isSafeInteger(Number(v)) || Number(v) < 1)) return [f.key, 'Số thùy phải là số nguyên dương hoặc NA.'];
   }
   return null;
 }
@@ -395,6 +417,7 @@ function setTag(sel, text, cls) { for (const t of document.querySelectorAll(sel)
 function refresh() {
   const r = readForm();
   controls.get('cha2ds2va').value = r.cha2ds2va;
+  for (const k of Object.keys(AUTO)) controls.get(k).value = r[k];
   let total = 0;
   groups.forEach((g, i) => {
     const n = g.fields.filter(f => filled(r[f.key])).length; total += n;
@@ -413,7 +436,7 @@ function refresh() {
     b.hidden = v === null || v === r[k];
     if (!b.hidden) { b.textContent = 'Tính được ' + v + ' · bấm để điền'; b.dataset.v = v; }
   }
-  for (const f of fields) if (f.type === 'number') wraps.get(f.key).classList.toggle('na', r[f.key] === 'NA');
+  for (const f of fields) if (f.type === 'number' && !AUTO[f.key]) wraps.get(f.key).classList.toggle('na', r[f.key] === 'NA');
   return r;
 }
 
@@ -460,6 +483,7 @@ function setTitle() {
 }
 function openForm(r = {}, fresh = false) {
   form.reset(); legacyUnknown.clear();
+  legacyBmi = !r.height_cm && !r.weight_kg ? String(r.bmi ?? '') : '';
   previousScore = String(r.cha2ds2va ?? ''); editingRevision = Number(r.revision || 0);
   for (const f of fields) {
     const c = controls.get(f.key), v = r[f.key];

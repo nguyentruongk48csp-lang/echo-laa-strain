@@ -7,12 +7,12 @@
 const APP_KEY = '__APP_KEY__';
 const SHEET_TITLE = 'Echo Checklist LAA strain - Du lieu';
 const TAB = 'Phieu';
-const KEYS = ['patient_code','treatment_code','patient_name','collection_date','age','sex','bmi','hr','sbp','dbp',
-  'af_type','af_duration','oac_duration','oac_type','hf','htn','dm','stroke','vascular','cha2ds2va',
-  'ure','creatinine','ntprobnp',
-  'hr_tte','lad','lavi','e','a','ea','e_septal','e_lateral','e_mean','ee','dt','ivrt','trv','spap','dd','ds','lvmi','lvef','pv_s','pv_d','pv_sd',
-  'lasr','lascd','lasct',
-  'hr_tee','laa_orifice','laa_vp','laa_fac','laa_ef','laa_gls','views','optimal_angle','sec','sludge','thrombus','notes',
+const KEYS = ['patient_code','treatment_code','patient_name','collection_date','age','sex','height_cm','weight_kg','bmi','hr','sbp','dbp',
+  'af_type','af_duration','oac_duration','oac_class','hf','htn','dm','stroke','vascular','cha2ds2va',
+  'tni','creatinine','ntprobnp',
+  'hr_tte','lad','lavi','e','e_septal','e_lateral','e_mean','ee_septal','ee_lateral','ee','dt','ivrt','trv','spap','dd','ds','lvmi','lvef','pv_s','pv_d','pv_sd',
+  'lasr_4ac','lascd_4ac','lasct_4ac','lasr_2ac','lascd_2ac','lasct_2ac','lasr_mean','lascd_mean','lasct_mean',
+  'hr_tee','laa_shape','laa_lobes','laa_orifice_area','laa_orifice','laa_vp','laa_fac','laa_ef','laa_gls','views','optimal_angle','sec','thrombus','notes',
   'sec_group','dense_sec','laa_tm','updated_at','revision'];
 const MULTI = ['views'];
 
@@ -56,9 +56,11 @@ function save_(sh, rec, importOnly) {
   const current = hit ? Number(hit.rec.revision || 0) : 0;
   if (!importOnly && Number(rec.revision || 0) !== current) return { ok: false, code: 'conflict', error: 'conflict' };
   const saved = Object.assign({}, rec, { updated_at: new Date().toISOString(), revision: importOnly ? Number(rec.revision || 1) : current + 1 });
-  const row = KEYS.map(k => cell_(saved[k]));
+  const head = header_(sh);
+  // Columns the app no longer sends (older fields) keep the values already in the sheet.
+  const row = head.map(k => k in saved ? cell_(saved[k]) : (hit ? cell_(hit.rec[k]) : ''));
   const r = hit ? hit.row : sh.getLastRow() + 1;
-  sh.getRange(r, 1, 1, KEYS.length).setNumberFormat('@').setValues([row]);
+  sh.getRange(r, 1, 1, head.length).setNumberFormat('@').setValues([row]);
   return { ok: true, record: saved };
 }
 
@@ -68,13 +70,18 @@ function cell_(v) {
   return s;
 }
 
+function header_(sh) {
+  const w = sh.getLastColumn();
+  return w ? sh.getRange(1, 1, 1, w).getDisplayValues()[0].filter(String) : [];
+}
+
 function readAll_(sh) {
-  const n = sh.getLastRow() - 1;
-  if (n < 1) return [];
-  const vals = sh.getRange(2, 1, n, KEYS.length).getDisplayValues();
+  const head = header_(sh), n = sh.getLastRow() - 1;
+  if (n < 1 || !head.length) return [];
+  const vals = sh.getRange(2, 1, n, head.length).getDisplayValues();
   return vals.map((v, i) => {
     const rec = {};
-    KEYS.forEach((k, j) => { rec[k] = MULTI.indexOf(k) >= 0 ? (v[j] ? v[j].split(' | ') : []) : v[j]; });
+    head.forEach((k, j) => { rec[k] = MULTI.indexOf(k) >= 0 ? (v[j] ? v[j].split(' | ') : []) : v[j]; });
     rec.revision = Number(rec.revision || 0);
     return { row: i + 2, rec: rec };
   }).filter(x => x.rec.patient_code);
@@ -98,10 +105,17 @@ function sheet_() {
     sh = ss.getSheets()[0];
     sh.setName(TAB);
   }
-  if (sh.getLastRow() === 0) {
-    sh.getRange(1, 1, 1, KEYS.length).setValues([KEYS]).setFontWeight('bold');
+  const head = header_(sh);
+  if (head.join(',') !== KEYS.concat(head.filter(k => KEYS.indexOf(k) < 0)).join(',')) {
+    // New layout: current fields first in form order, older columns kept at the end so no data is lost.
+    const all = readAll_(sh).map(x => x.rec);
+    if (all.length) sh.copyTo(ss).setName(TAB + ' - ban cu ' + Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd HHmm'));
+    const newHead = KEYS.concat(head.filter(k => KEYS.indexOf(k) < 0));
+    if (sh.getMaxColumns() < newHead.length) sh.insertColumnsAfter(sh.getMaxColumns(), newHead.length - sh.getMaxColumns());
+    sh.getRange(1, 1, Math.max(sh.getMaxRows(), all.length + 1), newHead.length).clearContent().setNumberFormat('@');
+    sh.getRange(1, 1, 1, newHead.length).setValues([newHead]).setFontWeight('bold');
+    if (all.length) sh.getRange(2, 1, all.length, newHead.length).setValues(all.map(r => newHead.map(k => cell_(r[k]))));
     sh.setFrozenRows(1);
-    sh.getRange(1, 1, sh.getMaxRows(), KEYS.length).setNumberFormat('@');
   }
   return sh;
 }

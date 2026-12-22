@@ -10,7 +10,7 @@ const TAB = 'Phieu';
 const KEYS = ['patient_code','treatment_code','patient_name','collection_date','age','sex','height_cm','weight_kg','bmi','hr','sbp','dbp',
   'af_type','af_duration','oac_duration','oac_class','hf','htn','dm','stroke','vascular','cha2ds2va',
   'tni','creatinine','ntprobnp',
-  'hr_tte','lad','lavi','e','e_septal','e_lateral','e_mean','ee_septal','ee_lateral','ee','dt','ivrt','trv','spap','dd','ds','lvmi','lvef','pv_s','pv_d','pv_sd',
+  'hr_tte','mr_grade','lad','lavi','e','e_septal','e_lateral','e_mean','ee_septal','ee_lateral','ee','dt','ivrt','trv','spap','dd','ds','lvmi','lvef','pv_s','pv_d','pv_sd',
   'lasr_4ac','lascd_4ac','lasct_4ac','lasr_2ac','lascd_2ac','lasct_2ac','lasr_mean','lascd_mean','lasct_mean',
   'hr_tee','laa_shape','laa_lobes','laa_orifice_area','laa_orifice','laa_vp','laa_fac','laa_ef','laa_gls','views','optimal_angle','sec','thrombus','notes',
   'sec_group','dense_sec','laa_tm','updated_at','revision'];

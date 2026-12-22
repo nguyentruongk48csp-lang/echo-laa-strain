@@ -264,7 +264,9 @@ const G = [
   ['Cận lâm sàng', 'Xét nghiệm', [
     ['tni', 'Troponin I (TnI)', 'number', 'ng/L'], ['creatinine', 'Creatinin', 'number', 'µmol/L'], ['ntprobnp', 'NT-proBNP', 'number', 'pg/mL']]],
   ['Siêu âm tim qua thành ngực', 'TTE', [
-    ['hr_tte', 'Tần số tim TTE', 'number', 'ck/phút'], ['lad', 'LAd', 'number', 'cm'], ['lavi', 'LAVi', 'number', 'mL/m²'],
+    ['hr_tte', 'Tần số tim TTE', 'number', 'ck/phút'],
+    ['mr_grade', 'Mức độ hở van hai lá', 'select', '', ['Nhẹ', 'Vừa', 'Nhiều']],
+    ['lad', 'LAd', 'number', 'cm'], ['lavi', 'LAVi', 'number', 'mL/m²'],
     ['e', 'E', 'number', 'cm/s'],
     ['e_septal', 'e’ vách', 'number', 'cm/s'], ['e_lateral', 'e’ thành bên', 'number', 'cm/s'], ['e_mean', 'e’ trung bình', 'number', 'cm/s'],
     ['ee_septal', 'E/e’ vách', 'number'], ['ee_lateral', 'E/e’ thành bên', 'number'], ['ee', 'E/e’ trung bình', 'number'],
@@ -502,6 +504,7 @@ function openForm(r = {}, fresh = false) {
 /* ---------- storage ---------- */
 const CFG = LS + '.sync', CACHE = LS + '.cache';
 let api = lsGet(CFG), listBusy = false, edits = 0;
+const columnsOK = new Set();
 const conflict = 'Mã đã tồn tại hoặc phiếu đã thay đổi ở thiết bị khác. Mở phiếu trong Danh sách trước khi sửa.';
 function errMsg(e) {
   if (e?.code === 'auth') return 'Mã kết nối sai hoặc đã đổi. Dán lại mã kết nối ở cuối trang Danh sách.';
@@ -525,9 +528,19 @@ function putRow(saved) {
   const i = rows.findIndex(x => x.patient_code === saved.patient_code);
   rows = rows.slice(); if (i < 0) rows.push(saved); else rows[i] = saved;
 }
+// The Sheet stores only fields that have a column. Read the record back and name any filled field it dropped.
+async function checkColumns(saved) {
+  const need = fields.filter(f => filled(saved[f.key]) && !columnsOK.has(f.key));
+  if (!need.length) return;
+  let back;
+  try { back = (await call('get', { code: saved.patient_code })).record; } catch { return; }
+  const lost = need.filter(f => !(f.key in back));
+  for (const f of need) if (f.key in back) columnsOK.add(f.key);
+  if (lost.length) notify('Google Sheet chưa có cột cho: ' + lost.map(f => f.label + ' (' + f.key + ')').join(', ') + '. Giá trị này CHƯA được lưu. Thêm tên trong ngoặc vào ô trống đầu tiên ở cuối hàng 1 của Sheet, rồi lưu lại phiếu.', true);
+}
 async function saveRec(data) {
   const rec = { ...data, ...outcomeFor(data) };
-  if (mode === 'sheet') { const saved = (await call('save', { record: rec })).record; putRow(saved); lsSet(CACHE, rows); return saved; }
+  if (mode === 'sheet') { const saved = (await call('save', { record: rec })).record; putRow(saved); lsSet(CACHE, rows); await checkColumns(saved); return saved; }
   const old = rows.find(x => x.patient_code === data.patient_code);
   const rev = old ? Number(old.revision || 0) : 0;
   if (editingRevision !== rev) throw new Error(conflict);

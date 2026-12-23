@@ -536,7 +536,7 @@ async function checkColumns(saved) {
   try { back = (await call('get', { code: saved.patient_code })).record; } catch { return; }
   const lost = need.filter(f => !(f.key in back));
   for (const f of need) if (f.key in back) columnsOK.add(f.key);
-  if (lost.length) notify('Google Sheet chưa có cột cho: ' + lost.map(f => f.label + ' (' + f.key + ')').join(', ') + '. Giá trị này CHƯA được lưu. Thêm tên trong ngoặc vào ô trống đầu tiên ở cuối hàng 1 của Sheet, rồi lưu lại phiếu.', true);
+  if (lost.length) notify('Google Sheet chưa có cột cho: ' + lost.map(f => f.label + ' (' + f.key + ')').join(', ') + '. Giá trị này CHƯA được lưu. Trong Sheet, chèn một cột bên phải cột cuối cùng, gõ tên trong ngoặc vào hàng 1, rồi lưu lại phiếu.', true);
 }
 async function saveRec(data) {
   const rec = { ...data, ...outcomeFor(data) };

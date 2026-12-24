@@ -1,6 +1,6 @@
 // Network-first for the app files so updates show at once; cached copy is used offline.
 // Requests to Google (Apps Script) are never cached.
-const CACHE_VERSION = 'echo-laa-v6';
+const CACHE_VERSION = 'echo-laa-v7';
 const FILES = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png',
   './pdf/make-pdf.js', './pdf/jspdf.umd.min.js', './pdf/BeVietnamPro-Regular.ttf', './pdf/BeVietnamPro-Bold.ttf'];
 

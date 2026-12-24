@@ -128,6 +128,11 @@ textarea.in{min-height:96px;resize:vertical}
       <button id="syncCopy" type="button" class="ghost">Sao chép mã kết nối</button>
       <button id="syncOff" type="button" class="ghost">Ngắt kết nối trên máy này</button>
     </div>
+    <div id="codeBox" style="margin-top:12px" hidden>
+      <label for="codeOut" class="sm">Mã kết nối của bạn</label>
+      <textarea id="codeOut" class="in" rows="4" readonly spellcheck="false" style="overflow-wrap:anywhere"></textarea>
+      <div class="lfoot"><button id="codeHide" type="button" class="ghost">Ẩn mã</button></div>
+    </div>
     <p id="copyHint" class="mut sm" style="margin-top:10px" hidden>Để dùng trên máy khác: bấm Sao chép mã kết nối, mở trang này trên máy kia, vào Danh sách rồi dán vào ô Mã kết nối. Ai có mã này đều đọc và sửa được dữ liệu, nên chỉ gửi cho chính mình.</p>
   </div>
 </section>
@@ -557,7 +562,7 @@ async function saveRec(data) {
 function setMode() {
   mode = api?.url ? 'sheet' : storageOK ? 'local' : 'memory';
   const on = mode === 'sheet';
-  $('syncForm').hidden = on; $('syncOn').hidden = !on; $('copyHint').hidden = !on;
+  $('syncForm').hidden = on; $('syncOn').hidden = !on; $('copyHint').hidden = !on; if (!on) { $('codeOut').value = ''; $('codeBox').hidden = true; }
   $('syncInfo').textContent = on
     ? 'Đã kết nối. Phiếu tự lưu lên Google Sheet trên Drive của bạn mỗi 30 giây khi có thay đổi; máy tính và điện thoại cùng xem một danh sách.'
     : 'Chưa kết nối: phiếu chỉ lưu trên trình duyệt này. Dán mã kết nối để lưu lên Google Drive và xem chung danh sách trên mọi máy.';
@@ -776,11 +781,17 @@ $('exportCsv').onclick = exportCsv;
 $('refresh').onclick = () => loadList();
 $('syncSave').onclick = () => connectWith($('syncCode').value);
 $('syncCode').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); connectWith($('syncCode').value); } });
+const hideCode = () => { $('codeOut').value = ''; $('codeBox').hidden = true; };
+$('codeHide').onclick = hideCode;
 $('syncCopy').onclick = async () => {
   if (!api?.url) return;
   const code = api.url + '#' + api.key;
-  try { await navigator.clipboard.writeText(code); notify('Đã sao chép mã kết nối. Dán vào ô Mã kết nối trong Danh sách trên máy kia.'); }
-  catch { prompt('Sao chép mã kết nối:', code); }
+  const out = $('codeOut'), box = $('codeBox'); let ok = false;
+  out.value = code; box.hidden = false; out.focus(); out.select(); out.setSelectionRange(0, code.length);
+  try { ok = document.execCommand('copy'); } catch {}
+  if (!ok) { try { await Promise.race([navigator.clipboard.writeText(code), new Promise((_, no) => setTimeout(no, 1500))]); ok = true; } catch {} }
+  if (ok) { hideCode(); notify('Đã sao chép mã kết nối. Dán vào ô Mã kết nối trong Danh sách trên máy kia.'); }
+  else { out.focus(); out.select(); notify('Trình duyệt chặn sao chép tự động. Mã đang hiện ở mục Lưu trên Google Drive: chọn hết rồi sao chép.'); box.scrollIntoView({ block: 'center' }); }
 };
 $('syncOff').onclick = async () => {
   if (!(await ask('Ngắt kết nối Google Drive trên máy này? Dữ liệu trên Drive vẫn giữ nguyên; muốn dùng lại cần dán lại mã kết nối.', 'Ngắt kết nối', true))) return;

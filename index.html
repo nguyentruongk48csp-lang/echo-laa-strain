@@ -125,8 +125,10 @@ textarea.in{min-height:96px;resize:vertical}
     </div>
     <div class="lfoot" id="syncOn" hidden>
       <a id="sheetLink" class="ghost btnlink" href="#" target="_blank" rel="noopener" hidden>Mở Google Sheet</a>
+      <button id="syncCopy" type="button" class="ghost">Sao chép mã kết nối</button>
       <button id="syncOff" type="button" class="ghost">Ngắt kết nối trên máy này</button>
     </div>
+    <p id="copyHint" class="mut sm" style="margin-top:10px" hidden>Để dùng trên máy khác: bấm Sao chép mã kết nối, mở trang này trên máy kia, vào Danh sách rồi dán vào ô Mã kết nối. Ai có mã này đều đọc và sửa được dữ liệu, nên chỉ gửi cho chính mình.</p>
   </div>
 </section>
 
@@ -180,6 +182,7 @@ textarea.in{min-height:96px;resize:vertical}
     </div>
     <div class="panel"><p class="mut sm">Kết cục nghiên cứu</p><div class="tags"><span class="t" data-o="sec"></span><span class="t" data-o="tm"></span></div></div>
     <button type="button" class="save">Lưu phiếu</button>
+    <button type="button" class="ghost pdf">Tải PDF</button>
     <p class="ss" role="status"></p>
     <p class="mut sm kb">⌘S để lưu · Enter sang ô kế tiếp</p>
   </aside>
@@ -194,6 +197,7 @@ textarea.in{min-height:96px;resize:vertical}
       <h2 id="outT" style="font-size:1.12rem">Phân nhóm kết cục nghiên cứu</h2>
       <div class="tags big"><span class="t" data-o="sec"></span><span class="t" data-o="tm"></span></div>
       <p class="mut sm" style="margin-top:10px">LAA-TM dương tính khi có SEC độ 3–4 hoặc huyết khối.</p>
+      <button type="button" class="ghost pdf" style="margin-top:12px">Tải PDF phiếu này</button>
     </section>
     <div id="delWrap" hidden><button type="button" id="del" class="danger">Xoá phiếu này</button></div>
   </div>
@@ -242,6 +246,7 @@ dialog::backdrop{background:rgb(4 20 22/.55)}
 </style>
 <dialog id="dlg"><p id="dlgMsg"></p><div class="dlg-a"><button type="button" class="ghost" id="dlgNo">Huỷ</button><button type="button" id="dlgOk">Đồng ý</button></div></dialog>
 
+<script src="pdf/make-pdf.js"></script>
 <script>
 {
 'use strict';
@@ -552,7 +557,7 @@ async function saveRec(data) {
 function setMode() {
   mode = api?.url ? 'sheet' : storageOK ? 'local' : 'memory';
   const on = mode === 'sheet';
-  $('syncForm').hidden = on; $('syncOn').hidden = !on;
+  $('syncForm').hidden = on; $('syncOn').hidden = !on; $('copyHint').hidden = !on;
   $('syncInfo').textContent = on
     ? 'Đã kết nối. Phiếu tự lưu lên Google Sheet trên Drive của bạn mỗi 30 giây khi có thay đổi; máy tính và điện thoại cùng xem một danh sách.'
     : 'Chưa kết nối: phiếu chỉ lưu trên trình duyệt này. Dán mã kết nối để lưu lên Google Drive và xem chung danh sách trên mọi máy.';
@@ -673,6 +678,50 @@ async function doSave(auto = false) {
     if (!auto || e?.code === 'conflict' || e?.code === 'auth') notify('Chưa lưu được. ' + errMsg(e), true);
   } finally { setWorking(false); }
 }
+let pdfBusy = false;
+async function sharePdf(file) {
+  try { await navigator.share({ files: [file] }); notify(''); }
+  catch (e) {
+    if (e?.name === 'AbortError') return;
+    notify('PDF ' + file.name + ' đã sẵn sàng.', false, [['Mở để lưu', () => sharePdf(file)], ['Tải xuống', () => downloadFile(file)]]);
+    $('notice').scrollIntoView({ block: 'center' });
+  }
+}
+function downloadFile(file) {
+  const url = URL.createObjectURL(file), a = document.createElement('a');
+  a.href = url; a.download = file.name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  setState('Đã tải ' + file.name);
+}
+async function doPdf() {
+  if (pdfBusy) return;
+  const r = readForm(), issue = checkRecord(r);
+  if (issue) {
+    notify(issue[1], true); wraps.get(issue[0]).scrollIntoView({ block: 'center' });
+    const c = controls.get(issue[0]); (Array.isArray(c) ? c[0] : c).focus({ preventScroll: true }); return;
+  }
+  const o = outcomeFor(r), now = new Date().toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
+  const val = f => {
+    const v = r[f.key]; if (!filled(v)) return '';
+    if (f.type === 'date') return fmtDate(v) || v;
+    return (Array.isArray(v) ? v.join(', ') : v) + (f.type === 'number' && f.unit && v !== 'NA' ? ' ' + f.unit : '');
+  };
+  pdfBusy = true; for (const b of document.querySelectorAll('.pdf')) b.disabled = true;
+  try {
+    if (!window.EchoPdf) throw new Error('Không tải được bộ tạo PDF. Tải lại trang rồi thử lại.');
+    const blob = await window.EchoPdf.make({
+      code: r.patient_code, saved: (dirty || !editingRevision ? 'Chưa lưu' : 'Đã lưu') + ' · Xuất lúc ' + now,
+      sections: groups.map(g => ({ title: g.title, rows: g.fields.filter(f => f.type !== 'textarea').map(f => [f.label, val(f)]) })),
+      notes: r.notes,
+      outcome: [['SEC', o.sec_group || 'Chưa xác định', false], ['LAA-TM', o.laa_tm === 1 ? 'Dương tính' : o.laa_tm === 0 ? 'Âm tính' : 'Chưa đủ dữ liệu', o.laa_tm === 1]]
+    });
+    const file = new File([blob], 'LAA-strain_' + r.patient_code + '_' + r.collection_date + '.pdf', { type: 'application/pdf' });
+    // Phones open the share sheet (Save to Files, Google Drive); computers download the file.
+    if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [file] })) await sharePdf(file);
+    else downloadFile(file);
+  } catch (e) { notify('Chưa tạo được PDF. ' + (e?.message || e), true); $('notice').scrollIntoView({ block: 'center' }); }
+  finally { pdfBusy = false; for (const b of document.querySelectorAll('.pdf')) b.disabled = false; }
+}
 function saveDraft() { if (dirty) lsSet(DRAFT, { rec: readForm(), ts: Date.now() }); }
 function setActive(i) {
   for (const b of document.querySelectorAll('[data-s]')) b.classList.toggle('on', +b.dataset.s === i);
@@ -690,6 +739,7 @@ form.addEventListener('click', e => {
   if (t.matches?.('input[type=radio]') && t === wasChecked) { t.checked = false; wasChecked = null; form.dispatchEvent(new Event('input')); return; }
   const b = t.closest?.('button'); if (!b) return;
   if (b.classList.contains('save')) return doSave();
+  if (b.classList.contains('pdf')) return doPdf();
   if (b.dataset.s) return $('s-' + b.dataset.s).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   const k = b.dataset.k; if (!k) return;
   const inp = controls.get(k), v = inp.value.trim();
@@ -726,6 +776,12 @@ $('exportCsv').onclick = exportCsv;
 $('refresh').onclick = () => loadList();
 $('syncSave').onclick = () => connectWith($('syncCode').value);
 $('syncCode').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); connectWith($('syncCode').value); } });
+$('syncCopy').onclick = async () => {
+  if (!api?.url) return;
+  const code = api.url + '#' + api.key;
+  try { await navigator.clipboard.writeText(code); notify('Đã sao chép mã kết nối. Dán vào ô Mã kết nối trong Danh sách trên máy kia.'); }
+  catch { prompt('Sao chép mã kết nối:', code); }
+};
 $('syncOff').onclick = async () => {
   if (!(await ask('Ngắt kết nối Google Drive trên máy này? Dữ liệu trên Drive vẫn giữ nguyên; muốn dùng lại cần dán lại mã kết nối.', 'Ngắt kết nối', true))) return;
   api = null; try { localStorage.removeItem(CFG); localStorage.removeItem(CACHE); } catch {}
@@ -800,6 +856,7 @@ window.addEventListener('hashchange', () => {
 });
 if (hashCode) connectWith(hashCode); else if (mode === 'sheet') loadList(true);
 else renderList();
+setTimeout(() => window.EchoPdf?.load().catch(() => {}), 1500); // ready before the first tap, so the share sheet may open
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 </script>
